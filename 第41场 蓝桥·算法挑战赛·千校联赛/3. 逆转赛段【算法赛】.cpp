@@ -34,3 +34,22 @@ YES
 
 样例说明
 N=5,k=2：序列 3,−4,3,−4,3 的总和为 1，每个长度为 2 的观察段的段和都是 −1，所以输出 YES。*/
+#include <iostream>
+using namespace std;
+void solve()
+{
+    int n, k;
+    cin >> n >> k;
+    cout << (n % k ? "YES" : "NO") << '\n';
+}
+int main()
+{
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    int t;
+    cin >> t;
+    while (t--)
+    {
+        solve();
+    }
+    return 0;
+}
