@@ -1,4 +1,4 @@
-﻿/*
+/*
 问题描述
 两所高校将举办一场程序设计 PK 赛。赛题满分为 N 分，选手的得分是 0∼N 之间的整数。
 
@@ -32,3 +32,20 @@
 公差为 3：{0,3}，共 1 种。
 公差为 4：{0,4}，共 1 种。
 共 4+2+1+1=8 种。*/
+#include <iostream>
+using namespace std;
+using ll = long long;
+int main()
+{
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    ll n, ans = 0;
+    cin >> n;
+    for (ll i = 1, a, b; i <= n; i = a + 1)
+    {
+        b = n / i;
+        a = n / b;
+        ans += b * (a - i + 1);
+    }
+    cout << ans << '\n';
+    return 0;
+}
