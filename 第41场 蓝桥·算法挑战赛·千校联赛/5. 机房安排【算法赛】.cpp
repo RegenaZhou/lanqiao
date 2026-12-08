@@ -1,4 +1,4 @@
-﻿/*
+/*
 问题描述
 高校程序设计 PK 赛的正赛场共有 n 个机位，编号为 1∼n，分布在三个机房：
 
@@ -41,3 +41,50 @@
 第 3 支队伍进入三号机房，坐在 4 号机位，支付 9 元。
 第 4 支队伍进入一号机房，坐在 2 号机位，支付 5 元。
 总金额为 4+8+9+5=26 元，可以验证没有更优的方案。*/
+#include <iostream>
+using namespace std;
+using ll = long long;
+const int N = 305;
+ll dp[N][N][N];
+ll w[N][N];
+int n, a, b;
+
+int main()
+{
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    cin >> n >> a >> b;
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= n; j++)
+        {
+            cin >> w[i][j];
+        }
+            
+    }
+
+    memset(dp, -0x3f, sizeof dp);
+    dp[0][0][0] = 0;
+    int c = n - a - b;
+    for (int i = 1; i <= n; i++)
+    {
+        for (int x = 0; x <= min(a, i); x++)
+        {
+            for (int y = 0; y <= min(b, i - x); y++)
+            {
+                int z = i - x - y;
+                if (z<0 || z>c) continue;
+                ll res = -1e18;
+                if (x >= 1)
+                    res = max(res, dp[i - 1][x - 1][y] + w[i][x]);
+                if (y >= 1)
+                    res = max(res, dp[i - 1][x][y - 1] + w[i][a + y]);
+                if (z >= 1)
+                    res = max(res, dp[i - 1][x][y] + w[i][a + b + z]);
+                dp[i][x][y] = res;
+            }
+        }
+    }
+    cout << dp[n][a][b] << '\n';
+
+    return 0;
+}
