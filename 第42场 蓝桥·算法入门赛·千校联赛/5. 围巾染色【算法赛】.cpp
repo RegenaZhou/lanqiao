@@ -32,3 +32,75 @@
 (1,2,2)	选择 [2,3]，第 3 人换成第 2 人的颜色 2
 (1,1,1)	选择 [1,3]，所有人都换成第 1 人的颜色 1
 (1,1,2)	先选择 [2,3] 得到 (1,2,2)，再选择 [1,2] 得到 (1,1,2)*/
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MOD 998244353
+#define MAXN 5005
+
+int c[MAXN];        /* 颜色（离散化之后） */
+int prv[MAXN];      /* 上一个同色位置，0 表示没有 */
+long long g[MAXN];  /* g[j]：当前长度下，最后一段颜色来源于位置 j 的合法前缀数 */
+long long p[MAXN];  /* p[j] = g[1] + ... + g[j] */
+long long ng[MAXN];
+
+typedef struct {
+    int v, pos;
+} Node;
+Node a[MAXN];
+
+static int cmp_node(const void *x, const void *y)
+{
+    const Node *u = (const Node *)x;
+    const Node *w = (const Node *)y;
+    if (u->v != w->v) return (u->v < w->v) ? -1 : 1;
+    if (u->pos != w->pos) return (u->pos < w->pos) ? -1 : 1;
+    return 0;
+}
+
+int main(void)
+{
+    int n, i, j, r;
+    int last[MAXN];
+
+    if (scanf("%d", &n) != 1) return 0;
+    for (i = 1; i <= n; i++) {
+        scanf("%d", &c[i]);
+        a[i].v = c[i];
+        a[i].pos = i;
+    }
+
+    /* 颜色 1e9，按 (颜色, 下标) 排序后重新编号，last[] 才能开 O(n) */
+    qsort(a + 1, (size_t)n, sizeof(Node), cmp_node);
+    r = 0;
+    for (i = 1; i <= n; i++) {
+        if (i == 1 || a[i].v != a[i - 1].v) r++;
+        c[a[i].pos] = r;
+    }
+
+    for (i = 0; i <= r; i++) last[i] = 0;
+    for (i = 1; i <= n; i++) {
+        prv[i] = last[c[i]];
+        last[c[i]] = i;
+    }
+
+    g[1] = 1;
+    p[0] = 0;
+    p[1] = 1;
+    for (i = 1; i < n; i++) {
+        for (j = 1; j <= i + 1; j++) {
+            long long v = p[j - 1] - p[prv[j]];  /* 换色到 j */
+            if (j <= i) v += g[j];               /* 同色延续 */
+            v %= MOD;
+            if (v < 0) v += MOD;
+            ng[j] = v;
+        }
+        for (j = 1; j <= i + 1; j++) {
+            g[j] = ng[j];
+            p[j] = (p[j - 1] + g[j]) % MOD;
+        }
+    }
+
+    printf("%lld\n", p[n]);
+    return 0;
+}
